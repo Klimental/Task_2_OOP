@@ -1,0 +1,26 @@
+@startuml
+left to right direction
+
+actor "Журналіст" as Journalist
+actor "Редактор" as Editor
+actor "Юрист" as Lawyer
+
+rectangle "Редакційна CMS" {
+  usecase "Подати пропозицію теми" as UC1
+  usecase "Поставити правки" as UC2
+  usecase "Погодити випуск" as UC3
+  usecase "Перевірити ризики" as UC4
+  usecase "Дати висновок" as UC5
+  usecase "Публікувати матеріал\nіз відкладеним часом" as UC6
+}
+
+Journalist --> UC1
+Editor --> UC2
+Editor --> UC3
+Editor --> UC6
+Lawyer --> UC4
+Lawyer --> UC5
+
+UC4 ..> UC5 : <<include>>
+UC2 ..> UC3 : <<include>>
+@enduml
