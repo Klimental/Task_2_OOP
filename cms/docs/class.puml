@@ -1,0 +1,120 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+' ======================
+' Interface
+' ======================
+interface IPublicationPlan {
+  +planPublication(): void
+}
+
+' ======================
+' Abstract class
+' ======================
+abstract class EditorialMember {
+  -name: String
+  -id: int
+  --
+  +EditorialMember(name: String, id: int)
+  +getInfo(): String
+  {method} final action(): void
+}
+
+' ======================
+' Concrete classes
+' ======================
+class Journalist {
+  -specialization: String
+  --
+  +Journalist(name: String, id: int, specialization: String)
+  +submitProposal(topic: String): Article
+}
+
+class Editor {
+  -level: String
+  --
+  +Editor(name: String, id: int, level: String)
+  +applyEdits(article: Article): void
+  +approveRelease(article: Article): void
+  +publish(article: Article, date: Date): void
+}
+
+class Lawyer {
+  -field: String
+  --
+  +Lawyer(name: String, id: int, field: String)
+  +checkRisks(article: Article): String
+}
+
+' ======================
+' System classes
+' ======================
+class Article {
+  -title: String
+  -status: String
+  --
+  +Article(title: String)
+  +updateStatus(newStatus: String): void
+}
+
+class Version {
+  -number: int
+  -date: Date
+  --
+  +Version(number: int, date: Date)
+}
+
+class Publication {
+  -title: String
+  -articles: List<Article>
+  -articleService: ArticleService
+  --
+  +Publication(articleService: ArticleService)
+  +addArticle(article: Article): void
+}
+
+class PlagiarismCheckSystem {
+  +check(article: Article): Boolean
+}
+
+' ======================
+' DI classes
+' ======================
+class ArticleService {
+  -connection: Connection
+  --
+  +ArticleService(connection: Connection)
+  +saveArticle(article: Article): void
+}
+
+class ArticleModule {
+  --
+  +configure(): void
+  +provideConnection(): Connection
+}
+
+class Connection <<framework>>
+
+' ======================
+' Relationships
+' ======================
+
+EditorialMember <|-- Journalist
+EditorialMember <|-- Editor
+EditorialMember <|-- Lawyer
+
+Journalist ..|> IPublicationPlan
+Editor ..|> IPublicationPlan
+Lawyer ..|> IPublicationPlan
+
+Article --> PlagiarismCheckSystem : dependency
+Publication o-- Article : aggregation
+Article *-- Version : composition
+
+' DI dependencies
+Publication ..> ArticleService : constructor injection
+ArticleService ..> Connection : dependency
+ArticleModule ..> ArticleService : provides
+ArticleModule ..> Connection : provides
+
+@enduml

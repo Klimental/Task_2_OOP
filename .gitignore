@@ -24,4 +24,4 @@
 # Build directories
 target/
 bin/
-build/
+build/target/

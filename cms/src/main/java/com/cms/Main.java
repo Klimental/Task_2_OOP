@@ -1,3 +1,7 @@
+package com.cms;
+
+import com.google.inject.Guice;
+import com.google.inject.Injector;
 import java.util.Date;
 
 /**
@@ -5,18 +9,21 @@ import java.util.Date;
  */
 public class Main {
     public static void main(String[] args) {
-        // Створюємо учасників редакції
+
+        // 1. Створюємо Injector з модулем, який налаштовує SQLite
+        Injector injector = Guice.createInjector(new MaterialModule());
+
+        // 2. Отримуємо екземпляр Vydannya через Google Guice (без new!)
+        Vydannya vydannya = injector.getInstance(Vydannya.class);
+
+        // Інші об’єкти, які не потребують DI, можна створювати вручну
         Zhurnalist zhurnalist = new Zhurnalist("Іван Петренко", 1, "Політика");
         Redaktor redaktor = new Redaktor("Марія Коваленко", 2, "Головний редактор");
         Yuryst yuryst = new Yuryst("Олег Сидоренко", 3, "Медіа право");
 
-        // Створюємо видання
-        Vydannya vydannya = new Vydannya("Наше місто");
-
-        // Створюємо систему перевірки плагіату
+        // Система перевірки плагіату (не має залежностей → new ок)
         SystemaPerevirkePlagiatu systema = new SystemaPerevirkePlagiatu();
 
-        // Симуляція робочого процесу
         System.out.println("\n=== Демонстрація робочого процесу ===\n");
 
         // 1. Журналіст подає пропозицію
@@ -26,9 +33,9 @@ public class Main {
         redaktor.vnestyPravky(material);
 
         // 3. Перевірка на плагіат
-        Boolean isPlagiat = systema.pereviryty(material);
-        System.out.println("Результат перевірки на плагіат: " + 
-            (isPlagiat ? "Виявлено плагіат" : "Плагіату не виявлено"));
+        boolean isPlagiat = systema.pereviryty(material);
+        System.out.println("Результат перевірки на плагіат: " +
+                (isPlagiat ? "Виявлено плагіат" : "Плагіату не виявлено"));
 
         // 4. Юрист перевіряє ризики
         String vysnovok = yuryst.perevirytyRyzyky(material);
@@ -45,7 +52,9 @@ public class Main {
         // 7. Публікація матеріалу
         redaktor.publikuvaty(material, new Date());
 
-        // 8. Додавання матеріалу до видання
+        // 8. Додавання матеріалу до видання (автоматично → запис у SQLite)
         vydannya.dodatyMaterial(material);
+
+        System.out.println("\nМатеріал збережено у базі даних SQLite.\n");
     }
 }
