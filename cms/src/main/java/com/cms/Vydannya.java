@@ -12,33 +12,31 @@ public class Vydannya {
     private String nazva;
     private List<Material> materialy;
 
-    // Залежність від сервісу збереження матеріалів
-    private final MaterialService materialService;
+    // Залежність від сервісу збереження матеріалів (НЕ final!)
+    private MaterialService materialService;
 
-    /**
-     * Конструктор із впровадженням залежності через Google Guice.
-     *
-     * @param materialService сервіс для збереження об’єктів Material у БД
-     */
+    // === Конструктор із DI — закоментований згідно з пунктом 3.1 ===
+    /*
     @Inject
     public Vydannya(MaterialService materialService) {
         this.materialService = materialService;
         this.materialy = new ArrayList<>();
     }
+    */
 
-    /**
-     * Другий конструктор (для зручності), якщо потрібно створювати видання з назвою.
-     * При використанні Guice краще використовувати тільки @Inject-конструктор.
-     */
-    public Vydannya(String nazva, MaterialService materialService) {
-        this.nazva = nazva;
-        this.materialService = materialService;
+    // === Звичайний конструктор без DI ===
+    public Vydannya() {
         this.materialy = new ArrayList<>();
+    }
+
+    // === 3.2 Setter Injection ===
+    @Inject
+    public void setMaterialService(MaterialService materialService) {
+        this.materialService = materialService;
     }
 
     /**
      * Метод для додавання матеріалу до видання.
-     * Після додавання матеріал зберігається у базу даних.
      */
     public void dodatyMaterial(Material material) {
         materialy.add(material);
@@ -46,11 +44,13 @@ public class Vydannya {
         System.out.println("До видання '" + nazva +
                 "' додано матеріал: " + material.getNazva());
 
-        // Збереження матеріалу у БД
-        materialService.saveMaterial(material);
+        // Збереження матеріалу у БД через setter-injected залежність
+        if (materialService != null) {
+            materialService.saveMaterial(material);
+        }
     }
 
-    // Геттери та сеттери
+    // Геттери і сеттери
 
     public String getNazva() {
         return nazva;
