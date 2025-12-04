@@ -113,34 +113,4 @@ HttpContext <|-- JavalinHttpContext : implements
 Main --> MaterialWebView : starts
 Main --> MaterialController : creates
 
-note bottom of Material
-    Модель даних матеріалу
-    Сутність бази даних
-end note
-
-note bottom of Vydannya
-    Агрегуюча модель
-    Містить матеріали
-end note
-
-note bottom of MaterialService
-    Сервіс доступу до даних
-    Взаємодія з SQLite
-end note
-
-note bottom of MaterialController
-    Контролер
-    Обробляє запити від вигляду
-end note
-
-note bottom of MaterialWebView
-    Вигляд
-    REST API та веб-інтерфейс
-end note
-
-note bottom of JavalinWebServer
-    Реалізація вебсервера
-    Javalin + Jetty
-end note
-
 @enduml
