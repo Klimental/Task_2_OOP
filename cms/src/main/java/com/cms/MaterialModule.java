@@ -1,4 +1,7 @@
 package com.cms;
+import com.cms.webserver.JavalinWebServer;
+import com.cms.webserver.WebServer;
+
 
 
 import java.sql.Connection;
@@ -48,5 +51,11 @@ public class MaterialModule extends AbstractModule {
         } catch (SQLException e) {
             throw new RuntimeException("Failed to create table 'materials'", e);
         }
+    }
+
+    @Provides
+    @Singleton
+    WebServer provideWebServer() {
+        return new JavalinWebServer();
     }
 }

@@ -50,6 +50,18 @@ public class Vydannya {
         }
     }
 
+    /**
+     * Отримує список всіх матеріалів з бази даних.
+     *
+     * @return список матеріалів
+     */
+    public List<Material> getAllMaterials() {
+        if (materialService != null) {
+            return materialService.getAllMaterials();
+        }
+        return new ArrayList<>();
+    }
+
     // Геттери і сеттери
 
     public String getNazva() {

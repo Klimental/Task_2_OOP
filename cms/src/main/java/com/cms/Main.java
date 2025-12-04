@@ -56,5 +56,18 @@ public class Main {
         vydannya.dodatyMaterial(material);
 
         System.out.println("\nМатеріал збережено у базі даних SQLite.\n");
+
+        // Запускаємо веб-сервер для перегляду
+        runWebMode(injector);
+    }
+
+    /**
+     * Запускає веб-режим для перегляду матеріалів на веб-сторінці.
+     *
+     * @param injector Google Guice injector
+     */
+    private static void runWebMode(Injector injector) {
+        MaterialWebView webView = injector.getInstance(MaterialWebView.class);
+        webView.start(8080);
     }
 }

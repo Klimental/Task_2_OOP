@@ -1,0 +1,177 @@
+@startuml mvc-architecture
+!theme plain
+skinparam linetype ortho
+
+package "com.cms" {
+    ' ===== МОДЕЛЬ (Model) =====
+    class Material {
+        -nazva: String
+        -status: String
+        +Material(nazva: String)
+        +getNazva(): String
+        +setNazva(nazva: String): void
+        +getStatus(): String
+        +onovytyStatus(status: String): void
+    }
+
+    class Vydannya {
+        -nazva: String
+        -materialy: List<Material>
+        -materialService: MaterialService
+        +Vydannya()
+        +setMaterialService(service: MaterialService): void
+        +dodatyMaterial(material: Material): void
+        +getAllMaterials(): List<Material>
+        +getNazva(): String
+        +setNazva(nazva: String): void
+        +getMaterialy(): List<Material>
+    }
+
+    ' ===== СЕРВІС (Service Layer) =====
+    class MaterialService {
+        -connection: Connection
+        +MaterialService(connection: Connection)
+        +saveMaterial(material: Material): void
+        +getAllMaterials(): List<Material>
+    }
+
+    ' ===== КОНТРОЛЕР (Controller) =====
+    class MaterialController {
+        -vydannya: Vydannya
+        +MaterialController(vydannya: Vydannya)
+        +getAllMaterials(): List<Material>
+    }
+
+    ' ===== ВИГЛЯД (View) =====
+    class MaterialWebView {
+        -controller: MaterialController
+        -server: WebServer
+        +MaterialWebView(controller: MaterialController, server: WebServer)
+        -setupRoutes(): void
+        -getAllMaterials(context: HttpContext): void
+        +start(port: int): void
+        +stop(): void
+    }
+
+    ' ===== ВЕБ-СЕРВЕР (Web Server) =====
+    abstract class WebServer {
+        +start(port: int): void
+        +stop(): void
+        +before(handler: RequestHandler): void
+        +options(path: String, handler: RequestHandler): void
+        +get(path: String, handler: RequestHandler): void
+    }
+
+    class JavalinWebServer {
+        -app: Javalin
+        +JavalinWebServer()
+        +start(port: int): void
+        +stop(): void
+        +before(handler: RequestHandler): void
+        +options(path: String, handler: RequestHandler): void
+        +get(path: String, handler: RequestHandler): void
+    }
+
+    ' ===== HTTP КОНТЕКСТ (HTTP Context) =====
+    interface HttpContext {
+        +header(key: String, value: String): void
+        +status(code: int): HttpContext
+        +result(text: String): HttpContext
+        +json(obj: Object): void
+    }
+
+    class JavalinHttpContext {
+        -ctx: io.javalin.http.Context
+        +JavalinHttpContext(ctx: io.javalin.http.Context)
+        +header(key: String, value: String): void
+        +status(code: int): JavalinHttpContext
+        +result(text: String): JavalinHttpContext
+        +json(obj: Object): void
+    }
+
+    ' ===== МОДУЛЬ (Dependency Injection) =====
+    class MaterialModule {
+        +configure(): void
+    }
+
+    ' ===== ТОЧКА ВХОДУ =====
+    class Main {
+        +main(args: String[]): void
+        -runWebMode(injector: Injector): void
+    }
+}
+
+package "java.sql" {
+    class Connection {
+    }
+}
+
+package "com.google.inject" {
+    interface Injector {
+    }
+}
+
+' ===== ЗВ'ЯЗКИ =====
+
+' Model relationships
+Vydannya "1" *-- "0..*" Material : містить
+Vydannya "1" --> "1" MaterialService : використовує
+
+' Service layer
+MaterialService --> Connection : використовує
+MaterialService --> Material : працює з
+
+' Controller
+MaterialController --> Vydannya : викликає
+MaterialController --> Material : повертає
+
+' View
+MaterialWebView --> MaterialController : використовує
+MaterialWebView --> WebServer : використовує
+MaterialWebView --> HttpContext : обробляє
+
+' Web Server
+WebServer <|-- JavalinWebServer : реалізує
+HttpContext <|-- JavalinHttpContext : реалізує
+
+' Main and DI
+Main --> MaterialModule : налаштовує
+Main --> Injector : створює
+Main --> MaterialWebView : запускає
+
+' DI registration
+MaterialModule --> Material : надає
+MaterialModule --> Vydannya : надає
+MaterialModule --> MaterialService : надає
+MaterialModule --> MaterialController : надає
+MaterialModule --> MaterialWebView : надає
+MaterialModule --> WebServer : надає
+
+note bottom of Material
+  Модель даних матеріалу
+  Сутність у базі даних
+end note
+
+note bottom of MaterialService
+  Сервіс доступу до даних (Data Access Layer)
+  Взаємодія з базою даних SQLite
+end note
+
+note bottom of MaterialController
+  Контролер
+  Обробляє запити від вигляду
+  та звертається до моделі
+end note
+
+note bottom of MaterialWebView
+  Вигляд
+  REST API та веб-інтерфейс
+  Обслуговує HTTP запити
+end note
+
+note bottom of JavalinWebServer
+  Реалізація вебсервера
+  Використовує Javalin та Jetty
+end note
+
+@enduml
