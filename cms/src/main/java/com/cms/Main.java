@@ -15,8 +15,9 @@ public class Main {
 
         // 2. Отримуємо екземпляр Vydannya через Google Guice (без new!)
         Vydannya vydannya = injector.getInstance(Vydannya.class);
+        vydannya.setNazva("Технологічні новини");
 
-        // Інші об’єкти, які не потребують DI, можна створювати вручну
+        // Інші об'єкти, які не потребують DI, можна створювати вручну
         Zhurnalist zhurnalist = new Zhurnalist("Іван Петренко", 1, "Політика");
         Redaktor redaktor = new Redaktor("Марія Коваленко", 2, "Головний редактор");
         Yuryst yuryst = new Yuryst("Олег Сидоренко", 3, "Медіа право");
