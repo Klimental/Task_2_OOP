@@ -58,3 +58,4 @@ stateDiagram-v2
     note right of InPublication
         Publication.add_material()
     end note
+    
