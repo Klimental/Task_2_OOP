@@ -69,7 +69,6 @@ class Publication {
   -articles: List<Article>
   -articleService: ArticleService
   --
-  +Publication()               ' no constructor injection anymore
   +setArticleService(service: ArticleService) <<inject>>
   +addArticle(article: Article): void
 }
